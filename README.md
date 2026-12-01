@@ -4,16 +4,18 @@ A PyTorch notebook project for segmenting nuclei in PanNuke histopathology image
 
 This repository is the EfficientNet-B4 implementation from a broader PanNuke model study. That study also compared EfficientNet-B0 and B4 U-Net encoders and adapted Hover-Net for instance and nuclear-type targets. The alternative-model experiments are documented in the companion [PanNuke segmentation notebooks](https://github.com/Mihika1221/Pannuke_Segmentation); this repository focuses on the EfficientNet-B4 workflow.
 
-## Results from the project study
+## Results
 
-The resume-reported comparison used **7,901 PanNuke patches** and measured Dice and IoU for the EfficientNet U-Net variants:
+The repository's existing GitHub README reports approximately **0.77 Dice** for its EfficientNet-B4 U-Net three-fold experiment. The newly added B0 notebook contains a separate run: it trains on a 1,500-image subset per training fold for 20 epochs, then reports **0.7646 Dice** on the inspected validation batch and **0.5915 IoU** over the final validation fold. These notebook metrics use different evaluation scopes and should not be compared as if they came from the same calculation.
+
+The resume's broader comparison reports the following results across **7,901 PanNuke patches**:
 
 | U-Net encoder | Dice | IoU |
 |---|---:|---:|
 | EfficientNet-B0 | 0.773 | 0.590 |
 | EfficientNet-B4 | 0.803 | 0.737 |
 
-A later B4 validation experiment reported a Dice score of **0.84**. This was a follow-up run, so it should be read separately from the B0/B4 comparison above. Scores can vary with the data split, preprocessing, training setup, and hardware.
+A later B4 validation experiment reported a Dice score of **0.84**. This is a separate follow-up result. Scores can vary with the data split, preprocessing, training setup, and hardware. The added B0 notebook also contains an earlier intermediate IoU output of `8.209`; that value is outside the valid 0-1 range, so it is not reported here. The later IoU calculation in the notebook reports `0.5915`.
 
 ## What the notebook does
 
@@ -25,7 +27,7 @@ A later B4 validation experiment reported a Dice score of **0.84**. This was a f
 - Evaluates predictions with Dice and IoU and plots input images, ground-truth masks, and predicted masks.
 - Includes a three-fold training/evaluation workflow in the notebook.
 
-The wider study also adapted Hover-Net to PanNuke instance and nuclear-type annotations. That is a separate experiment from the binary EfficientNet-B4 model implemented in this repository.
+The wider study also adapted Hover-Net to PanNuke instance and nuclear-type annotations. That is a separate experiment from the binary EfficientNet U-Net notebooks in this repository.
 
 ## Example predictions
 
@@ -67,13 +69,13 @@ python -m pip install -r requirements.txt
 python -m pip install jupyter
 ```
 
-Start Jupyter and open `main.ipynb`:
+Start Jupyter and open either notebook:
 
 ```bash
-jupyter notebook main.ipynb
+jupyter notebook
 ```
 
-Run the notebook cells from top to bottom. The notebook downloads the PanNuke folds and the pretrained EfficientNet weights, so the first run requires an internet connection and disk space for the dataset. The training cells use the available CUDA device when present.
+Open `main.ipynb` for the EfficientNet-B4 pipeline or `notebooks/efficientnet_b0_experiment.ipynb` for the attached EfficientNet-B0 experiment. Run cells from top to bottom. Both load PanNuke and pretrained encoder weights, so the first run requires internet access and disk space for the dataset. Training uses CUDA when available; CPU training may be slow.
 
 ## Model and training setup
 
@@ -81,7 +83,7 @@ Run the notebook cells from top to bottom. The notebook downloads the PanNuke fo
 |---|---|
 | Dataset | PanNuke, 7,901 image patches across three folds |
 | Task in this repo | Binary nuclei foreground segmentation |
-| Architecture | U-Net with EfficientNet-B4 encoder |
+| Architectures in this repo | U-Net with EfficientNet-B4 (`main.ipynb`) and EfficientNet-B0 (`notebooks/efficientnet_b0_experiment.ipynb`) |
 | Encoder initialization | ImageNet pretrained weights |
 | Input | 3-channel histopathology image |
 | Output | One foreground mask channel |
@@ -95,9 +97,11 @@ PanNuke includes instance and category annotations. This notebook merges instanc
 
 ```text
 EfficientNet-UNet-PanNuke-/
-├── main.ipynb       # Dataset preparation, training, evaluation, and plots
-├── output/          # Example prediction visualizations
-├── requirements.txt # Python dependencies
+├── main.ipynb                         # EfficientNet-B4, three-fold workflow
+├── notebooks/
+│   └── efficientnet_b0_experiment.ipynb # Added B0 experiment from the supplied notebook
+├── output/                            # Example prediction visualizations
+├── requirements.txt                  # Python dependencies
 └── README.md
 ```
 
